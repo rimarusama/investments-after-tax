@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Profit after tax</title>
+<meta name="claude:search" content="A calculator for Indian stocks and mutual funds that shows the profit, trading charges, capital gains tax and expense ratio cost of each holding, and how much you actually keep. You add holdings with prices, units and dates; it applies short-term and long-term capital gains rules, the 1.25 lakh exemption and loss set-off. Aluminium-grey instrument look with black type, one orange accent and a long bar showing where your profit goes. Also called a capital gains tax calculator, STCG LTCG calculator or post-tax returns calculator.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--card:light-dark(#fff,#1c1e21);--ink:light-dark(#0b0b0c,#f2f3f4);--mute:light-dark(#555960,#a2a8b0);--line:light-dark(#cbced3,#2f3237);--acc:#ff4f00;--chg:light-dark(#7d828a,#8d939b);--er:light-dark(#b4b8bf,#4f5359)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Geist,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-weight:500;line-height:1.05;margin:0}
+h2{font-size:clamp(28px,3.4vw,40px);margin-bottom:20px}
+input,select,button{font:inherit;font-size:16px;color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.num,input{font-variant-numeric:tabular-nums}
+.small{font-size:13px;color:var(--mute)}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start!important}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+#top{border-bottom:2px solid var(--ink)}
+#top header{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 24px;align-items:baseline;margin-bottom:clamp(28px,5vw,56px)}
+#top h1{font-size:20px;font-weight:600}
+#keepLbl{font-size:16px;color:var(--mute);margin:0 0 6px}
+#keep{font-size:clamp(48px,9vw,104px);font-weight:500;line-height:1;letter-spacing:-.02em;margin:0}
+#keepSub{margin:12px 0 28px;color:var(--mute);max-width:62ch;min-height:1.55em}
+#scale{display:flex;height:clamp(48px,7vw,72px);border:2px solid var(--ink);background:var(--card);overflow:hidden}
+#scale div{height:100%;transition:width .3s}
+#legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:14px 24px;margin-top:16px}
+#legend div{border-top:5px solid;padding-top:8px}
+#legend b{display:block;font-size:clamp(22px,2.6vw,28px);font-weight:500;line-height:1.2}
+#legend span{font-size:13px;color:var(--mute)}
+</style>
+<section class="band" id="top"><div class="wrap">
+<header><h1>Profit after tax</h1><span class="small">Indian stocks and mutual funds · capital gains rules in force for FY 2026-27</span></header>
+<p id="keepLbl">You keep</p>
+<p id="keep" class="num"></p>
+<p id="keepSub"></p>
+<div id="scale" role="img" aria-label="Bar showing how your profit splits into what you keep, tax, charges and expense ratio"></div>
+<div id="legend"></div>
+</div></section>
+
+<style>
+#set{display:flex;flex-wrap:wrap;gap:14px 20px;margin-bottom:24px}
+label{display:grid;gap:4px;font-size:13px;color:var(--mute)}
+input,select{height:44px;padding:0 10px;border:1px solid var(--line);background:var(--card);border-radius:4px;color:var(--ink);width:100%}
+#set label{flex:1 1 200px;max-width:320px}
+#note{margin:0 0 16px}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:16px;display:grid;gap:12px;align-content:start}
+.hd{display:flex;gap:8px;align-items:end}
+.hd label{flex:1}
+.f{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.x{height:44px;width:44px;flex:none;border:1px solid var(--line);background:transparent;border-radius:4px;cursor:pointer;color:var(--mute)}
+.res{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 8px;border-top:2px solid var(--ink);padding-top:12px}
+.res>div span{display:block;font-size:13px;color:var(--mute)}
+.res small{font-size:13px;color:var(--mute)}
+.res p{grid-column:1/-1;margin:0;font-size:13px;color:var(--mute)}
+.res p.warn{color:var(--acc)}
+.net{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 12px;justify-content:space-between;align-items:center;border-top:1px dashed var(--line);padding-top:10px}
+.net b{font-size:24px;font-weight:500}
+.tag{font-size:13px;padding:3px 10px;border-radius:99px;border:1px solid var(--line)}
+.tag.lt{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.add{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
+.add button{height:44px;padding:0 18px;border:2px solid var(--ink);background:transparent;border-radius:4px;cursor:pointer;font-weight:500}
+.add button:first-child{background:var(--ink);color:var(--bg)}
+#undo{border-color:var(--acc)}
+</style>
+<section class="band"><div class="wrap">
+<h2>Your holdings</h2>
+<div id="set">
+<label for="slab">Your income tax slab, new regime (used for debt fund gains)
+<select id="slab">
+<option value="0">0% · income up to ₹12 lakh</option>
+<option value="0.15">15% · ₹12–16 lakh</option>
+<option value="0.2">20% · ₹16–20 lakh</option>
+<option value="0.25">25% · ₹20–24 lakh</option>
+<option value="0.3">30% · above ₹24 lakh</option>
+</select></label>
+<label for="brk">Brokerage per stock order, ₹ (Zerodha delivery is 0)<input id="brk" type="number" inputmode="decimal" step="any" min="0"></label>
+<label for="dp">DP charge per stock sale, ₹<input id="dp" type="number" inputmode="decimal" step="any" min="0"></label>
+</div>
+<p id="note" class="small">Example portfolio of real stocks and funds. Current prices are the 18 Dec 2026 close; buy prices are worked back from each one's published 6-month, 1-year, 3-year or 5-year return, and the quantities are made up. Change them to yours; a blank sell date means "if I sold today".</p>
+<div id="list"></div>
+<div class="add"><button id="addS" type="button">Add stock</button><button id="addF" type="button">Add mutual fund</button><button id="undo" type="button" hidden>Undo remove</button></div>
+</div></section>
+
+<style>
+#taxb{background:var(--card);border-top:2px solid var(--ink)}
+#fy h3{font-size:22px;margin:8px 0 10px}
+table{width:100%;border-collapse:collapse;margin-bottom:12px}
+th{font-size:13px;font-weight:500;color:var(--mute);text-align:left}
+th,td{padding:10px 12px 10px 0;border-bottom:1px solid var(--line)}
+th+th,td+td{text-align:right}
+tr.tot td{font-weight:600;border-bottom:2px solid var(--ink)}
+#fy p{margin:0 0 24px}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:4px 40px;margin-top:28px}
+.rules h3{font-size:18px;font-weight:600;margin:16px 0 6px}
+.rules p{margin:0;max-width:62ch}
+</style>
+<section class="band" id="taxb"><div class="wrap">
+<h2>How the tax is worked out</h2>
+<div id="fy"></div>
+<div class="rules">
+<div><h3>Stocks and equity funds</h3><p>Includes equity ETFs, ELSS and funds with 65%+ in Indian shares. Held 12 months or less: 20%. Held longer: 12.5% only on the part of your long-term equity gains above ₹1.25 lakh in a financial year, shared across all your sales that year.</p></div>
+<div><h3>Debt funds</h3><p>Bought on or after 1 April 2023: every gain is taxed at your slab rate, however long you hold. Bought before that: 12.5% if held more than 24 months, otherwise slab rate.</p></div>
+<div><h3>Gold and international funds</h3><p>Fund-of-funds that aren't mainly debt: 12.5% if held more than 24 months, otherwise slab rate. No ₹1.25 lakh exemption.</p></div>
+<div><h3>Losses</h3><p>Short-term losses cut any gain; long-term losses only cut long-term gains. The set-off is used where it saves the most tax. Losses left over carry forward 8 years if you file your return on time.</p></div>
+<div><h3>Charges</h3><p>Stocks use Zerodha's published delivery rates (Dec 2026): STT 0.1% on buy and sell, NSE fee 0.00307%, SEBI ₹10 per crore, stamp duty 0.015% on buy, 18% GST on fees. Funds: stamp duty 0.005% on purchase, STT 0.001% when you redeem an equity fund, plus any exit load. STT can't be deducted from your gain; the other charges can.</p></div>
+<div><h3>Expense ratio</h3><p>The fund takes it out of the NAV every day, so it's already inside your profit, not charged again. The cost shown is roughly what it took: value ÷ (1 − expense ratio)<sup>years</sup> − value. Profit before costs adds it back.</p></div>
+<div><h3>Tax on tax</h3><p>4% health and education cess is added to all of it. Surcharge (income above ₹50 lakh) isn't included.</p></div>
+<div><h3>Not covered</h3><p>Intraday and F&amp;O, shares bought before 1 Feb 2018, dividends, buybacks, NRIs, and sales before 23 July 2024 (older rates). This is an estimate to plan with, not tax advice.</p></div>
+</div>
+</div></section>
+
+<script>
+{
+// CALC START
+const R={stt:.001,txn:.0000307,sebi:1e-6,stamp:.00015,gst:.18,mfStamp:.00005,mfStt:.00001,cess:.04,ex:125000,ltcg:.125,stcg:.2};
+const day=s=>{if(!s)return null;const[y,m,d]=String(s).split('-').map(Number);return y?new Date(y,m-1,d):null};
+const num=v=>Math.max(0,+v||0);
+function row(h,o){
+  const q=num(h.qty),bv=q*num(h.buy),sv=q*num(h.sell),b=day(h.bd),s=day(h.sd)||o.today;
+  const yrs=b?Math.max(0,(s-b)/864e5/365.25):0;
+  const after=n=>!!b&&s>new Date(b.getFullYear()+n,b.getMonth(),b.getDate());
+  let chg,stt;
+  if(h.type==='stock'){
+    const t=bv+sv,brk=o.brk*((bv>0)+(sv>0)),fees=brk+R.txn*t+R.sebi*t;
+    stt=R.stt*t;
+    chg=fees*(1+R.gst)+R.stamp*bv+(sv>0?o.dp:0)+stt;
+  }else{
+    stt=h.type==='eqmf'?R.mfStt*sv:0;
+    chg=R.mfStamp*bv+num(h.load)/100*sv+stt;
+  }
+  const er=num(h.er)/100,erCost=er<1?sv*((1-er)**-yrs-1):0;
+  const gain=sv-bv-(chg-stt); // STT is not deductible, the other charges are
+  const k=h.type==='stock'||h.type==='eqmf'?(after(1)?'ltE':'stE')
+    :h.type==='debt'&&!(b&&b<new Date(2023,3,1))?'slab'
+    :after(2)?'ltO':'slab';
+  return {bv,sv,chg,erCost,gain,k,yrs,fy:s.getMonth()>2?s.getFullYear():s.getFullYear()-1,old:s<new Date(2024,6,23),back:!!b&&s<b,nob:!b};
+}
+function calc(rows,o){
+  const rate={stE:R.stcg,slab:o.slab,ltO:R.ltcg,ltE:R.ltcg-.001}; // ltE ranks last among equals: it has the exemption
+  const rs=rows.map(h=>row(h,o)),fys={};
+  for(const r of rs){
+    const f=fys[r.fy]??={pos:{slab:0,stE:0,ltO:0,ltE:0},stL:0,ltL:0};
+    if(r.gain>0)f.pos[r.k]+=r.gain;
+    else if(r.k==='stE'||r.k==='slab')f.stL-=r.gain;
+    else f.ltL-=r.gain;
+  }
+  for(const f of Object.values(fys)){
+    const n={...f.pos},use=(l,ks)=>{for(const k of ks){const u=Math.min(l,n[k]);n[k]-=u;l-=u}return l};
+    // long-term losses can only cut long-term gains; short-term losses go where the rate is highest
+    f.cf=use(f.ltL,['ltO','ltE'])+use(f.stL,Object.keys(n).sort((a,b)=>rate[b]-rate[a]));
+    f.net=n;
+    f.tax={stE:n.stE*R.stcg,slab:n.slab*o.slab,ltO:n.ltO*R.ltcg,ltE:Math.max(0,n.ltE-R.ex)*R.ltcg};
+    f.base=Object.values(f.tax).reduce((a,b)=>a+b,0);
+    f.cess=f.base*R.cess;f.total=f.base+f.cess;
+  }
+  for(const r of rs){const f=fys[r.fy];r.tax=r.gain>0?r.gain/f.pos[r.k]*f.tax[r.k]*(1+R.cess):0;r.net=r.sv-r.bv-r.chg-r.tax}
+  return {rs,fys};
+}
+// CALC END
+
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const inr=v=>(v<=-.5?'−₹':'₹')+Math.abs(Math.round(v)).toLocaleString('en-IN');
+const pct=v=>(v*100).toFixed(Math.abs(v)<.1?1:0)+'%';
+const TYPES={stock:'Stock or equity ETF',eqmf:'Equity mutual fund',debt:'Debt mutual fund',other:'Gold or international fund'};
+const KIND={stE:'Short term',ltE:'Long term',ltO:'Long term',slab:'Slab rate'};
+const NAMES={stE:['Equity, short term','20%'],ltE:['Equity, long term','12.5% above ₹1.25 lakh'],ltO:['Other long term','12.5%'],slab:['Taxed at your slab','']};
+// Sell prices: 18 Dec 2026 close. Buy prices worked back from each one's published return over the period to its buy date.
+const SAMPLE=[
+  {id:'s2-1',name:'Reliance Industries',type:'stock',qty:'40',buy:'1544.37',sell:'1246',bd:'2025-12-18',sd:'',er:'0',load:''},
+  {id:'s2-2',name:'HDFC Bank',type:'stock',qty:'100',buy:'787.11',sell:'876.45',bd:'2026-06-18',sd:'',er:'0',load:''},
+  {id:'s2-3',name:'Infosys',type:'stock',qty:'30',buy:'1127.54',sell:'1098.9',bd:'2026-06-18',sd:'',er:'0',load:''},
+  {id:'s2-4',name:'Parag Parikh Flexi Cap (Direct)',type:'eqmf',qty:'3000',buy:'53.56',sell:'96.53',bd:'2021-12-18',sd:'',er:'0.69',load:'0'},
+  {id:'s2-5',name:'SBI Gold Fund (Direct)',type:'other',qty:'5000',buy:'19.36',sell:'37.81',bd:'2023-12-18',sd:'',er:'0.24',load:'0'},
+  {id:'s2-6',name:'HDFC Short Term Debt (Direct)',type:'debt',qty:'3000',buy:'28.48',sell:'35.62',bd:'2023-09-08',sd:'',er:'0.39',load:'0'}];
+const SEED=2;
+const today=()=>{const t=new Date();return new Date(t.getFullYear(),t.getMonth(),t.getDate())};
+let st,last=null;
+const save=()=>{try{localStorage.setItem('profit-after-tax',JSON.stringify(st))}catch(e){}};
+
+const field=(h,k,label,type='number')=>`<label for="${k}-${h.id}">${label}<input id="${k}-${h.id}" data-k="${k}" type="${type}"${type==='number'?' inputmode="decimal" step="any" min="0"':''} value="${esc(h[k])}"></label>`;
+function card(h){
+  const mf=h.type!=='stock';
+  return `<article class="card" data-id="${h.id}">
+<div class="hd">${field(h,'name','Name','text')}<button class="x" type="button" data-del aria-label="Remove ${esc(h.name)}">✕</button></div>
+<label for="type-${h.id}">Type<select id="type-${h.id}" data-k="type">${Object.entries(TYPES).map(([v,t])=>`<option value="${v}"${v===h.type?' selected':''}>${t}</option>`).join('')}</select></label>
+<div class="f">${field(h,'qty',mf?'Units':'Quantity')}${field(h,'buy',mf?'Buy NAV, ₹':'Buy price, ₹')}${field(h,'sell',mf?'Current or sell NAV, ₹':'Current or sell price, ₹')}${field(h,'er',mf?'Expense ratio, %':'Expense ratio, % (ETFs)')}${field(h,'bd','Buy date','date')}${field(h,'sd','Sell date (blank = today)','date')}${mf?field(h,'load','Exit load, %'):''}</div>
+<div class="res" data-res aria-live="polite"></div></article>`;
+}
+function draw(){$('list').innerHTML=st.rows.map(card).join('');$('note').hidden=!st.sample}
+
+function update(){
+  const o={slab:+st.slab||0,brk:num(st.brk),dp:num(st.dp),today:today()};
+  const {rs,fys}=calc(st.rows,o);
+  rs.forEach((r,i)=>{
+    const el=document.querySelector(`[data-id="${st.rows[i].id}"] [data-res]`);if(!el)return;
+    const p=r.sv-r.bv,m=Math.floor(r.yrs*12+1e-9),held=m<12?`${m} mo`:`${Math.floor(m/12)} yr${m%12?` ${m%12} mo`:''}`;
+    const warn=r.nob?'Add a buy date to tell short term from long term.':r.back?'Sell date is before the buy date.':r.old?'Sold before 23 July 2024, when older rates applied, so this tax is off.':'';
+    el.innerHTML=`<div><span>Profit</span>${inr(p)}${r.bv?` <small>${p>=0?'+':''}${pct(p/r.bv)}</small>`:''}</div><div><span>Charges</span>${inr(r.chg)}</div><div><span>Tax</span>${inr(r.tax)}</div>`
+      +(r.erCost>=.5?`<p>Expense ratio took about ${inr(r.erCost)} over ${held}, already inside the NAV.</p>`:'')
+      +(warn?`<p class="warn">${warn}</p>`:'')
+      +`<div class="net"><span class="tag${r.k[0]==='l'?' lt':''}">${KIND[r.k]}${r.nob?'':' · '+held}</span><span>You keep <b class="num">${inr(r.net)}</b></span></div>`;
+  });
+
+  const T=rs.reduce((a,r)=>(a.p+=r.sv-r.bv+r.erCost,a.er+=r.erCost,a.c+=r.chg,a.t+=r.tax,a),{p:0,er:0,c:0,t:0});
+  const keep=T.p-T.er-T.c-T.t,costs=T.er+T.c+T.t;
+  const segs=[['You keep',Math.max(0,keep),'var(--ink)'],['Tax',T.t,'var(--acc)'],['Charges',T.c,'var(--chg)'],['Expense ratio',T.er,'var(--er)']];
+  const tot=segs.reduce((a,s)=>a+s[1],0)||1;
+  $('keepLbl').textContent=keep>=0?'You keep':'After all costs you are down';
+  $('keep').textContent=inr(keep);
+  $('keepSub').textContent=!rs.length?'Add a holding to begin.':keep>=0&&T.p>0?`out of ${inr(T.p)} profit before costs. ${pct(costs/T.p)} of it goes to tax, charges and the expense ratio.`:`Profit before costs is ${inr(T.p)}, and costs add ${inr(costs)} on top.`;
+  $('scale').innerHTML=segs.map(([n,v,c])=>`<div title="${n}" style="width:${v/tot*100}%;background:${c}"></div>`).join('');
+  $('legend').innerHTML=segs.map(([n,v,c])=>`<div style="border-color:${c}"><span>${n}</span><b class="num">${inr(v)}</b><span>${pct(v/tot)} of profit before costs</span></div>`).join('');
+
+  $('fy').innerHTML=Object.keys(fys).sort().map(y=>{
+    const f=fys[y],ks=['stE','ltE','ltO','slab'].filter(k=>f.pos[k]>0),lost=f.stL+f.ltL;
+    return `<h3>FY ${y}-${String(+y+1).slice(2)}</h3><div class="scroll"><table class="stack"><thead><tr><th>Type of gain</th><th>Gains</th><th>After losses</th><th>Rate</th><th>Tax</th></tr></thead><tbody>`
+      +ks.map(k=>`<tr><td>${NAMES[k][0]}</td><td>${inr(f.pos[k])}</td><td>${inr(f.net[k])}</td><td>${NAMES[k][1]||pct(o.slab)}</td><td>${inr(f.tax[k])}</td></tr>`).join('')
+      +`<tr><td>Cess</td><td></td><td></td><td>4%</td><td>${inr(f.cess)}</td></tr><tr class="tot"><td>Total tax</td><td></td><td></td><td></td><td>${inr(f.total)}</td></tr></tbody></table></div>`
+      +`<p class="small">${lost>0?`Losses of ${inr(lost)} were set off against gains.`:'No losses to set off.'}${f.cf>.5?` ${inr(f.cf)} of loss is left over to carry forward.`:''}</p>`;
+  }).join('')||'<p class="small">Add a holding to see the tax.</p>';
+}
+
+$('list').addEventListener('input',e=>{
+  const c=e.target.closest('[data-id]'),k=e.target.dataset.k;if(!c||!k)return;
+  const h=st.rows.find(x=>String(x.id)===c.dataset.id);h[k]=e.target.value;st.sample=false;$('note').hidden=true;
+  if(k==='type'){draw();$(`type-${h.id}`).focus()}
+  update();save();
+});
+$('list').addEventListener('click',e=>{
+  const d=e.target.closest('[data-del]');if(!d)return;
+  const i=st.rows.findIndex(x=>String(x.id)===d.closest('[data-id]').dataset.id);
+  last={h:st.rows[i],i};st.rows.splice(i,1);st.sample=false;
+  $('undo').hidden=false;draw();update();save();
+});
+$('undo').onclick=()=>{if(last){st.rows.splice(last.i,0,last.h);last=null}$('undo').hidden=true;draw();update();save()};
+const add=type=>{
+  const h={id:Date.now(),name:type==='stock'?'New stock':'New fund',type,qty:'',buy:'',sell:'',bd:'',sd:'',er:type==='stock'?'0':'',load:''};
+  st.rows.push(h);st.sample=false;draw();update();save();
+  const n=$(`name-${h.id}`);n.focus();n.select();
+};
+$('addS').onclick=()=>add('stock');
+$('addF').onclick=()=>add('eqmf');
+for(const k of['slab','brk','dp'])$(k).addEventListener('input',e=>{st[k]=e.target.value;update();save()});
+
+function start(d){
+  let ls=null;try{ls=JSON.parse(localStorage.getItem('profit-after-tax'))}catch(e){}
+  st=d?.rows?d:ls?.rows?ls:{rows:[],slab:'0.2',brk:'0',dp:'15.34'};
+  // new sample set: replace an untouched old sample, keep any holdings the user typed
+  if(st.seed!==SEED){st.rows=(st.sample===false?st.rows:[]).concat(SAMPLE.map(r=>({...r})));st.sample=true;st.seed=SEED}
+  $('slab').value=String(st.slab);$('brk').value=st.brk;$('dp').value=st.dp;
+  draw();update();
+}
+window.claude?.hot?.snapshot?.(()=>st);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
